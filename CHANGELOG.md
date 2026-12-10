@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Independent Excel worksheet selection and recovery from invalid sheets.
+- Local previews and full-file missing-key / invalid-amount counts.
+- Workbook selection, mapping and preview regression checks in Chromium.
+
+
 ## 0.3.0
 
 - Financial review of same-reference groups, including partial payments and signed adjustments.
