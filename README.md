@@ -2,7 +2,7 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español · v0.2.0
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español · v0.3.0
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
@@ -30,9 +30,13 @@ You can also serve the directory from any static web host. The application is a 
 
 Enable Smart Match to review possible pairs among otherwise unmatched, unique, valid records. A suggestion requires **exactly equal amounts**, normalized key equality (case, accents, punctuation and whitespace) or a single-character insertion, deletion or substitution, and at least five normalized characters. Ambiguous pairs are omitted on both sides. Duplicate and invalid records are excluded. The comparison budget is 50,000 candidate comparisons; if exhausted, no partial suggestions are returned. Suggestions are not verified payments, do not alter the exact report, and have a separate CSV export with a reason and source rows. Short IDs and keys longer than 128 characters are excluded. No date matching, multi-column matching or currency detection is implemented yet.
 
+## Financial review (v0.3)
+
+Use A for invoices and B for payments, with the same currency and shared reference column. Enable Financial review to inspect non-exact same-key groups (including one-to-many, many-to-one, many-to-many and one-to-one differences). It sums signed integer cents with BigInt, reports the exact totals and difference, and labels equal totals, possible partial payments, possible overpayments, zero totals and signed adjustments. Negative entries may represent credit notes or other adjustments; their meaning must be verified manually. Duplicate rows may be accidental duplicates, so no group is marked reconciled. Invalid amounts and absent references are excluded from financial suggestions, but remain in the original report. The separate export lists every group with source row references. No subset search across unrelated references, cross-currency allocation or automatic credit-note application is implemented.
+
 ## Limitations and assumptions
 
-This is a first public-release candidate, not a certified accounting system. It matches one unique text key on each side and two-decimal amounts in the same currency. It does not infer currencies, merge partial payments, reconcile one-to-many records, calculate formulas, or automatically reconcile fuzzy matches. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the first worksheet, cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row numbers are logical record positions, not necessarily physical file line or sheet row numbers. The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Very large files may temporarily freeze the browser. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
+This is a first public-release candidate, not a certified accounting system. It matches one unique text key on each side and two-decimal amounts in the same currency. It does not infer currencies, automatically allocate or clear partial payments or grouped records, calculate formulas, or automatically reconcile fuzzy matches. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the first worksheet, cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row numbers are logical record positions, not necessarily physical file line or sheet row numbers. The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Very large files may temporarily freeze the browser. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
 
 ## Development
 
@@ -51,12 +55,14 @@ This project is hosted at [caye2404/matchflow](https://github.com/caye2404/match
 
 ## Support and roadmap
 
-If MatchFlow saves you time, star the repository, report a reproducible issue, or contribute a fix. GitHub Sponsors can be activated by the maintainer once approved; no payment link is currently claimed to be active. Planned: sheet selection, multi-column keys, partial-payment matching, worker-based processing, richer reports, Portuguese and additional workbook compatibility tests.
+If MatchFlow saves you time, star the repository, report a reproducible issue, or contribute a fix. GitHub Sponsors can be activated by the maintainer once approved; no payment link is currently claimed to be active. Planned: sheet selection, multi-column keys, cross-reference allocation review, worker-based processing, richer reports, Portuguese and additional workbook compatibility tests.
 
 ## Español
 
 MatchFlow permite comparar dos planillas localmente sin enviar datos a un servidor. Seleccioná las columnas de identificación e importe, indicá los formatos numéricos, ejecutá la conciliación y revisá las diferencias. Los duplicados se marcan para revisión, nunca se emparejan automáticamente. Esta versión compara claves únicas e importes de dos decimales; no sustituye una auditoría profesional.
 
 Smart Match (opcional) sugiere pares de claves similares con el mismo importe exacto. Nunca confirma pagos automáticamente ni modifica los resultados originales. Descargá las sugerencias por separado y revisalas antes de actuar.
+
+La revisión financiera agrupa referencias compartidas, calcula diferencias exactas y señala posibles pagos parciales o excedentes. Los ajustes negativos requieren revisión; no se confirma ningún pago automáticamente.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [LICENSE](LICENSE).
