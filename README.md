@@ -2,7 +2,11 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español · v0.1.0
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español · v0.2.0
+
+**[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
+
+[![Verify MatchFlow](https://github.com/caye2404/matchflow/actions/workflows/ci.yml/badge.svg)](https://github.com/caye2404/matchflow/actions/workflows/ci.yml)
 
 ## Quick start
 
@@ -22,9 +26,13 @@ You can also serve the directory from any static web host. The application is a 
 - CSV quoting, semicolon/tab delimiters, two numeric locales, and leading-zero text keys.
 - Search, status filters, full report export, and a responsive bilingual interface.
 
+## Smart Match (v0.2)
+
+Enable Smart Match to review possible pairs among otherwise unmatched, unique, valid records. A suggestion requires **exactly equal amounts**, normalized key equality (case, accents, punctuation and whitespace) or a single-character insertion, deletion or substitution, and at least five normalized characters. Ambiguous pairs are omitted on both sides. Duplicate and invalid records are excluded. The comparison budget is 50,000 candidate comparisons; if exhausted, no partial suggestions are returned. Suggestions are not verified payments, do not alter the exact report, and have a separate CSV export with a reason and source rows. Short IDs and keys longer than 128 characters are excluded. No date matching, multi-column matching or currency detection is implemented yet.
+
 ## Limitations and assumptions
 
-This is a first public-release candidate, not a certified accounting system. It matches one unique text key on each side and two-decimal amounts in the same currency. It does not infer currencies, merge partial payments, reconcile one-to-many records, calculate formulas, or perform fuzzy matching. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the first worksheet, cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row numbers are logical record positions, not necessarily physical file line or sheet row numbers. The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Very large files may temporarily freeze the browser. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
+This is a first public-release candidate, not a certified accounting system. It matches one unique text key on each side and two-decimal amounts in the same currency. It does not infer currencies, merge partial payments, reconcile one-to-many records, calculate formulas, or automatically reconcile fuzzy matches. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the first worksheet, cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row numbers are logical record positions, not necessarily physical file line or sheet row numbers. The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Very large files may temporarily freeze the browser. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
 
 ## Development
 
@@ -48,5 +56,7 @@ If MatchFlow saves you time, star the repository, report a reproducible issue, o
 ## Español
 
 MatchFlow permite comparar dos planillas localmente sin enviar datos a un servidor. Seleccioná las columnas de identificación e importe, indicá los formatos numéricos, ejecutá la conciliación y revisá las diferencias. Los duplicados se marcan para revisión, nunca se emparejan automáticamente. Esta versión compara claves únicas e importes de dos decimales; no sustituye una auditoría profesional.
+
+Smart Match (opcional) sugiere pares de claves similares con el mismo importe exacto. Nunca confirma pagos automáticamente ni modifica los resultados originales. Descargá las sugerencias por separado y revisalas antes de actuar.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [LICENSE](LICENSE).
