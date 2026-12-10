@@ -36,6 +36,21 @@ with tempfile.TemporaryDirectory() as td:
         page.locator('#fileB').set_input_files(str(xlsx))
         page.wait_for_function("document.getElementById('nameB').textContent.includes('Payments')")
         page.locator('#run').click();assert page.locator('.metric.matched strong').inner_text()=='1'
+        # Verify both review-only modes and their exports in the real UI.
+        page.locator('#fileA').set_input_files({'name':'review-a.csv','mimeType':'text/csv','buffer':b'Invoice,Amount\nGROUP-1,100\nFuzzy-001,42\nPARTIAL,50'})
+        page.locator('#fileB').set_input_files({'name':'review-b.csv','mimeType':'text/csv','buffer':b'Reference,Paid\nGROUP-1,40\nGROUP-1,60\nFuzzy 001,42\nPARTIAL,20'})
+        page.wait_for_function("!document.getElementById('run').disabled")
+        page.locator('#smart').check()
+        page.locator('#finance').check()
+        page.locator('#run').click()
+        assert page.locator('#smartRows tr').count()==1
+        assert page.locator('#financeRows tr').count()==2
+        assert page.locator('.metric.matched strong').inner_text()=='0'
+        assert '30.00' in page.locator('#financeRows').inner_text()
+        with page.expect_download() as review: page.locator('#financeDownload').click()
+        assert 'review_only' in Path(review.value.path()).read_text(encoding='utf-8-sig')
+        with page.expect_download() as smart: page.locator('#smartDownload').click()
+        assert 'suggestion_only' in Path(smart.value.path()).read_text(encoding='utf-8-sig')
         page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors,errors

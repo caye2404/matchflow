@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../src/engine.js');
+const r=(a,b)=>M.reconcile(M.parseDelimited('id,amount\n'+a),M.parseDelimited('id,amount\n'+b),{keyA:'id',keyB:'id',amountA:'amount',amountB:'amount'});
+const fin=(a,b)=>M.financialReview(r(a,b));
+test('one invoice, split payments; original duplicates unchanged',()=>{const rows=r('INV1,100','INV1,40\nINV1,60'),before=JSON.stringify(rows),x=M.financialReview(rows)[0];assert.equal(x.shape,'one_to_many');assert.equal(x.status,'equal_totals');assert.equal(x.amountB,'100.00');assert.deepEqual(x.rowsB,[2,3]);assert.equal(rows[0].status,'duplicate');assert.equal(JSON.stringify(rows),before)});
+test('many invoices grouped by shared reference',()=>{const x=fin('REF,30\nREF,70','REF,100')[0];assert.equal(x.shape,'many_to_one');assert.equal(x.difference,'0.00')});
+test('partial and excess payment',()=>{assert.equal(fin('REF,100','REF,30')[0].status,'possible_partial_payment');assert.equal(fin('REF,100','REF,120')[0].status,'possible_overpayment');assert.equal(fin('REF,100','REF,30')[0].difference,'70.00')});
+test('negative adjustments require manual review even when equal',()=>{const x=fin('REF,100\nREF,-20','REF,80')[0];assert.equal(x.status,'signed_adjustment');assert.equal(x.amountA,'80.00');assert.equal(x.difference,'0.00')});
+test('no automatic grouping across keys, invalid values or exact matches',()=>{assert.deepEqual(fin('REF,100','DIFFERENT,100'),[]);assert.deepEqual(fin('REF,100\nREF,no','REF,100'),[]);assert.deepEqual(fin('REF,100','REF,100'),[])});
+test('zero total is not confirmed or called a partial payment',()=>assert.equal(fin('REF,100','REF,0')[0].status,'zero_total_review'));
+test('BigInt sums retain cents beyond safe integer aggregate',()=>{const v='40000000000000.01',x=fin('REF,'+v+'\nREF,'+v+'\nREF,'+v,'REF,'+v)[0];assert.equal(x.amountA,'120000000000000.03');assert.equal(x.difference,'80000000000000.02')});
+test('many-to-many export includes references and protects formula prefixes',()=>{const x=fin('=REF,10\n=REF,20','=REF,5\n=REF,25');assert.equal(x[0].shape,'many_to_many');const csv=M.exportFinancialCSV(x);assert.ok(csv.includes("'=REF"));assert.ok(csv.includes('review_only'));assert.equal(M.parseDelimited(csv).rows.length,1)});

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Financial review of same-reference groups, including partial payments and signed adjustments.
+- Exact BigInt totals and separate review-only CSV export.
+- Eight additional regression tests and automated Chromium smoke coverage.
+
 ## 0.2.0
 
 - Optional Smart Match review-only suggestions based on equal amounts and similar unique unmatched keys.

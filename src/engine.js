@@ -28,4 +28,24 @@ function suggestMatches(rows,{maxComparisons=50000}={}){
  return{suggestions,limited:false,comparisons};
 }
 function exportSuggestionsCSV(items){const safe=x=>{let s=String(x??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};return '\uFEFF'+[['key_A','key_B','row_A','row_B','amount','reason','status'],...items.map(x=>[x.keyA,x.keyB,x.rowA,x.rowB,(x.cents/100).toFixed(2),x.reason,'suggestion_only'])].map(r=>r.map(safe).join(',')).join('\r\n')}
-return{parseDelimited,table,cents,reconcile,exportCSV,suggestMatches,exportSuggestionsCSV};});
+
+/* Financial review: same-key groups only, no cross-key allocations or automatic confirmations. */
+function moneyString(n){const sign=n<0n?'-':'';if(n<0n)n=-n;return sign+(n/100n).toString()+'.'+(n%100n).toString().padStart(2,'0')}
+function financialReview(rows){
+ const out=[];
+ for(const r of rows){
+  if(!r.key||!r.a.length||!r.b.length||!['difference','duplicate'].includes(r.status))continue;
+  const items=[...r.a,...r.b];if(items.some(x=>!Number.isSafeInteger(x.cents)))continue;
+  const total=xs=>xs.reduce((s,x)=>s+BigInt(x.cents),0n);
+  const a=total(r.a),b=total(r.b),delta=a-b,negative=items.some(x=>x.cents<0);
+  const shape=r.a.length===1&&r.b.length===1?'one_to_one':r.a.length===1?'one_to_many':r.b.length===1?'many_to_one':'many_to_many';
+  const status=negative?'signed_adjustment':a<=0n||b<=0n?'zero_total_review':delta===0n?'equal_totals':delta>0n?'possible_partial_payment':'possible_overpayment';
+  out.push({key:r.key,shape,status,amountA:moneyString(a),amountB:moneyString(b),difference:moneyString(delta),rowsA:r.a.map(x=>x.row),rowsB:r.b.map(x=>x.row),negative});
+ }
+ return out;
+}
+function exportFinancialCSV(items){
+ const safe=x=>{let s=String(x??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ return '\uFEFF'+[['key','group_shape','review_reason','total_A','total_B','A_minus_B','rows_A','rows_B','status'],...items.map(x=>[x.key,x.shape,x.status,x.amountA,x.amountB,x.difference,x.rowsA.join('; '),x.rowsB.join('; '),'review_only'])].map(r=>r.map(safe).join(',')).join('\r\n');
+}
+return{parseDelimited,table,cents,reconcile,exportCSV,suggestMatches,exportSuggestionsCSV,financialReview,exportFinancialCSV};});
