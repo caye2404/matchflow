@@ -39,7 +39,7 @@ Optional browser tests: install Python Playwright and Chromium, then run `python
 
 ## Publish
 
-Create a public repository named `matchflow` under the intended GitHub account, upload the contents of this project (including hidden `.github`), and set GitHub Pages to deploy from `main` / root, or serve `index.html` from another static host. The CI workflow runs unit tests and verifies the built HTML matches its sources. See [PUBLISH.md](PUBLISH.md).
+This project is hosted at [caye2404/matchflow](https://github.com/caye2404/matchflow). To deploy your own copy, serve `index.html` from any static host or enable GitHub Pages from `main` / root. The CI workflow runs unit tests and verifies the built HTML matches its sources. See [PUBLISH.md](PUBLISH.md).
 
 ## Support and roadmap
 

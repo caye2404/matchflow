@@ -1,0 +1,45 @@
+"""Optional browser smoke test: pip install playwright; playwright install chromium."""
+from pathlib import Path
+import os, tempfile, zipfile
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1]
+# Minimal real XLSX fixture, created without dependencies.
+with tempfile.TemporaryDirectory() as td:
+    xlsx=Path(td)/'payments.xlsx'
+    with zipfile.ZipFile(xlsx,'w',zipfile.ZIP_DEFLATED) as z:
+        z.writestr('xl/workbook.xml','<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Payments" sheetId="1" r:id="rId1"/></sheets></workbook>')
+        z.writestr('xl/_rels/workbook.xml.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"/></Relationships>')
+        z.writestr('xl/worksheets/sheet1.xml','<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Reference</t></is></c><c r="B1" t="inlineStr"><is><t>Paid</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>INV-001</t></is></c><c r="B2"><v>120</v></c></row></sheetData></worksheet>')
+    with sync_playwright() as p:
+        args={'headless':True,'args':['--no-sandbox']}
+        if os.getenv('CHROMIUM_PATH'):args['executable_path']=os.environ['CHROMIUM_PATH']
+        browser=p.chromium.launch(**args)
+        page=browser.new_page(viewport={'width':1280,'height':950},accept_downloads=True)
+        errors=[]; network=[]
+        page.on('pageerror',lambda e: errors.append(str(e)))
+        page.on('request',lambda r: network.append(r.url) if r.url.startswith(('http:','https:')) else None)
+        page.set_content((ROOT/'index.html').read_text(encoding='utf-8'))
+        network.clear()
+        page.locator('#demo').click()
+        assert page.locator('#rows tr').count()==7
+        assert page.locator('.metric.matched strong').inner_text()=='2'
+        assert page.locator('.metric.duplicate strong').inner_text()=='1'
+        page.locator('#filter').select_option('difference')
+        assert page.locator('#rows tr').count()==1
+        page.locator('#search').fill('no-match');assert page.locator('#rows tr').count()==0
+        page.locator('#search').fill('');page.locator('#filter').select_option('all')
+        with page.expect_download() as dl: page.locator('#download').click()
+        assert dl.value.suggested_filename=='matchflow-results.csv'
+        assert 'INV-005' in Path(dl.value.path()).read_text(encoding='utf-8-sig')
+        page.locator('#language').click();assert page.locator('html').get_attribute('lang')=='es'
+        page.locator('#fileA').set_input_files(str(ROOT/'examples/invoices.csv'))
+        page.locator('#fileB').set_input_files(str(xlsx))
+        page.wait_for_function("document.getElementById('nameB').textContent.includes('Payments')")
+        page.locator('#run').click();assert page.locator('.metric.matched strong').inner_text()=='1'
+        page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert not errors,errors
+        assert not network,network
+        if os.getenv('SCREENSHOT'):page.screenshot(path=os.environ['SCREENSHOT'],full_page=True)
+        browser.close()
+print('Browser smoke: demo, filters, search, CSV download, Spanish, XLSX import, mobile width, no network requests — passed')

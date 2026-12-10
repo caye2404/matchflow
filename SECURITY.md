@@ -1,0 +1,3 @@
+# Security and privacy
+
+The current release candidate processes files locally with a restrictive content security policy. It uses no third-party runtime scripts, analytics or backend. Browser extensions, the host serving the application, and modified copies remain outside this guarantee. Avoid real customer data in bug reports. Report security issues privately using GitHub private vulnerability reporting if enabled, or contact the maintainer through their GitHub profile without sending confidential files. Only publish sanitized synthetic reproducers. The XLSX reader is deliberately limited; unsupported and malformed documents may fail. This software has not received an independent security audit.
