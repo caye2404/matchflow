@@ -1,0 +1,13 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../src/engine.js');
+const parse=M.parseDelimited,opts={keyA:'id',keyB:'id',amountA:'amt',amountB:'amt'};
+const reconcile=(a,b)=>M.reconcile(parse('id,amt\n'+a),parse('id,amt\n'+b),opts);
+const smart=(a,b,options)=>M.suggestMatches(reconcile(a,b),options);
+test('normalization with equal amount; exact report unchanged',()=>{const r=reconcile('Fáctura-100,10','factura 100,10'),before=JSON.stringify(r);const s=M.suggestMatches(r);assert.deepEqual(r.map(x=>x.status),['onlyA','onlyB']);assert.equal(s.suggestions.length,1);assert.equal(s.suggestions[0].reason,'normalized_key');assert.equal(JSON.stringify(r),before)});
+test('one substitution, insertion or deletion',()=>{for(const b of ['ABCDF1','ABCDE11','ABCD1'])assert.equal(smart('ABCDE1,10',b+',10').suggestions[0].reason,'one_edit')});
+test('different amounts never suggested',()=>assert.equal(smart('ABCDE1,10','ABCDE2,10.01').suggestions.length,0));
+test('ambiguous left or right omitted',()=>{assert.equal(smart('ABCDE1,10','ABCDE2,10\nABCDE3,10').suggestions.length,0);assert.equal(smart('ABCDE2,10\nABCDE3,10','ABCDE1,10').suggestions.length,0)});
+test('duplicates, invalid and exact matches excluded',()=>{assert.equal(smart('ABCDE1,10\nABCDE1,10','ABCDE2,10').suggestions.length,0);assert.equal(smart('ABCDE1,no','ABCDE2,10').suggestions.length,0);assert.equal(smart('ABCDE1,10','ABCDE1,10').suggestions.length,0)});
+test('short keys, long keys and two edits not suggested',()=>{for(const [a,b] of [['AB1','AB2'],['A'.repeat(129),'A'.repeat(128)+'B'],['ABCDE1','ABCD99']])assert.equal(smart(a+',10',b+',10').suggestions.length,0)});
+test('budget exceeded fails closed with no partial matches',()=>{const s=smart('ABCDE1,10','ABCDE2,10\nZZZZZZ,10',{maxComparisons:1});assert.equal(s.limited,true);assert.deepEqual(s.suggestions,[])});
+test('zero and negative amounts stay exact',()=>{assert.equal(smart('ABCDE1,-10','ABCDE2,-10').suggestions[0].cents,-1000);assert.equal(smart('ABCDE1,0','ABCDE2,0').suggestions[0].cents,0)});
+test('separate export includes both keys, reason, safe formula prefix and review status',()=>{const s=smart('=ABCDE1,10','=ABCDE2,10').suggestions;const csv=M.exportSuggestionsCSV(s);assert.ok(csv.includes("'=ABCDE1"));assert.ok(csv.includes("'=ABCDE2"));assert.ok(csv.includes('suggestion_only'));assert.ok(csv.includes('one_edit'));assert.equal(parse(csv).rows.length,1)});
