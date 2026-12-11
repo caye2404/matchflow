@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Default Easy mode, responsive file cards, three-stage workflow and real result donut.
+- Professional mode preserves advanced mapping, options, reports, profiles and sessions.
+- Quick filters for exceptions or all groups, browser language selection, accessible labels.
+- Browser checks for Easy mode visibility, result counts and mobile layout; previous professional tests retained.
+
+
 ## 1.2.0
 
 - Reusable portable reconciliation profiles with named mappings, numeric formats, tolerance and review options.
