@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../src/engine.js');
+const t=rows=>M.table([['invoice','supplier','amount'],...rows]);
+const o={keyA:'invoice',keyB:'invoice',key2A:'supplier',key2B:'supplier',amountA:'amount',amountB:'amount'};
+const r=(a,b,opts={})=>M.reconcile(t(a),t(b),{...o,...opts});
+test('same invoice across suppliers is not a duplicate',()=>{const a=[['001','A','10'],['001','B','20']];const x=r(a,a);assert.equal(x.length,2);assert.ok(x.every(v=>v.status==='matched'));assert.deepEqual(JSON.parse(x[0].key),['001','A'])});
+test('supplier mismatch is not an exact match',()=>assert.deepEqual(r([['1','A','10']],[['1','B','10']]).map(v=>v.status),['onlyA','onlyB']));
+test('blank component invalid; never pairs blank supplier',()=>assert.ok(r([['1','','10']],[['1',' ','10']]).every(v=>v.status==='invalid')));
+test('collision safe even with separator characters',()=>assert.deepEqual(r([['a|b','c','10']],[['a','b|c','10']]).map(v=>v.status),['onlyA','onlyB']));
+test('partial and overlapping mappings rejected',()=>{const a=[['1','A','10']];for(const opts of [{key2B:''},{key2A:'invoice'},{key2B:'amount'},{key2A:'unknown'}])assert.throws(()=>r(a,a,opts))});
+test('case folding is applied to both components only when enabled',()=>{const a=[['ABC','ALPHA','10']],b=[['abc','alpha','10']];assert.equal(r(a,b,{ignoreCase:true})[0].status,'matched');assert.equal(r(a,b).length,2)});
+test('no fuzzy suggestions across composite keys; financial review remains available',()=>{const x=r([['INV001','SUP01','10']],[['INV002','SUP01','10']]);assert.deepEqual(M.suggestMatches(x).suggestions,[]);const y=r([['001','A','10']],[['001','A','4'],['001','A','6']]);assert.equal(M.financialReview(y)[0].status,'equal_totals')});
+test('CSV preserves composite key and original row indices',()=>{const x=r([['001','A, B','10']],[['001','A, B','10']]);const csv=M.parseDelimited(M.exportCSV(x));assert.deepEqual(JSON.parse(csv.rows[0][0]),['001','A, B']);assert.equal(csv.rows[0][2],'2')});

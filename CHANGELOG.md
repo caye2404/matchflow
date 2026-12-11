@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+
+- Optional second key in both datasets with collision-safe tuple encoding.
+- Reject inconsistent mappings and missing key components.
+- Exact and financial review support composite keys; fuzzy suggestions remain single-key only.
+- Eight unit tests and browser regression coverage.
+
+
 ## 0.4.0
 
 - Independent Excel worksheet selection and recovery from invalid sheets.
