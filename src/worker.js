@@ -11,7 +11,8 @@ self.onmessage=async ({data})=>{
    const {kind,results,suggestions,financial,meta}=data;
    self.postMessage({phase:'export'});
    let bytes;
-   if(kind==='xlsx')bytes=MatchFlowReport.buildWorkbook(MatchFlowReport.reportSheets(results,suggestions,financial,meta));
+   if(kind==='session')bytes=new TextEncoder().encode(MatchFlowSession.encode(data.session));
+   else if(kind==='xlsx')bytes=MatchFlowReport.buildWorkbook(MatchFlowReport.reportSheets(results,suggestions,financial,meta));
    else {const csv=kind==='results'?MatchFlow.exportCSV(results):kind==='smart'?MatchFlow.exportSuggestionsCSV(suggestions):kind==='financial'?MatchFlow.exportFinancialCSV(financial):null;if(csv===null)throw Error('Unknown export type');bytes=new TextEncoder().encode(csv)}
    self.postMessage({phase:'exported',bytes},[bytes.buffer]);return;
   }
