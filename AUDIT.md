@@ -16,7 +16,7 @@ This is a maintainer code review, not an independent security audit or accountin
 
 ## Remaining limitations
 
-- No independent security or financial audit. Chromium is the verified CI browser; Firefox/Safari and assistive technologies remain unverified.
+- No independent security or financial audit. CI is configured to verify Chromium, Firefox and WebKit; consult the latest successful required check for actual results. Native Safari and assistive technologies remain unverified.
 - XLSX reader uses cached values and does not calculate formulas or preserve number formatting. ZIP64/encrypted files unsupported. Not a comprehensive ZIP validator; CRC validation on import remains pending.
 - Currency identification, account allocation, date normalization, durable review history and import offloading remain pending.
 - CSV spreadsheet applications may reinterpret IDs; use XLSX output for literal text. Exact comparison assumes one currency and two decimal places. Never use automated matching alone to authorize payments.

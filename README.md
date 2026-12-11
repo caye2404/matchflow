@@ -1,12 +1,22 @@
-# matchflow.
+<p align="center"><img src="assets/matchflow-mark.svg" width="80" alt="MatchFlow logo"></p>
+
+# MatchFlow
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v0.9.0
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v1.0.0
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
 [![Verify MatchFlow](https://github.com/caye2404/matchflow/actions/workflows/ci.yml/badge.svg)](https://github.com/caye2404/matchflow/actions/workflows/ci.yml)
+
+## Built for real reconciliation work
+
+| Import | Compare | Review | Export |
+|---|---|---|---|
+| CSV, TSV, XLSX and worksheet selection | Exact amounts and composite keys | Exceptions, partial payments, manual suggestion decisions | Full CSV and five-sheet Excel workbook |
+
+**Privacy by design:** no file upload, backend, analytics or runtime packages. See the [audit scope](AUDIT.md), [security policy](SECURITY.md) and limitations below. Do not use MatchFlow alone to authorize payments.
 
 ## Quick start
 
@@ -72,7 +82,7 @@ Source references retain CSV line numbers (including multiline quoted records) a
 
 ## Limitations and assumptions
 
-This is a first public-release candidate, not a certified accounting system. It matches a unique single or composite text key on each side and two-decimal amounts in the same currency. It does not infer currencies, automatically allocate or clear partial payments or grouped records, calculate formulas, or automatically reconcile fuzzy matches. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the selected worksheet (first by default), cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row references preserve the starting physical CSV line or worksheet row (implicit XLSX row numbers are inferred sequentially). The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Reconciliation and both review engines execute in a local Web Worker. Import parsing, preview quality counts, result rendering and structured cloning still run on the main thread and may briefly block for large files. The 20 MB limit remains; memory and speed depend on the browser and device. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
+This is an open-source spreadsheet reconciliation tool, not a certified accounting system. It matches a unique single or composite text key on each side and two-decimal amounts in the same currency. It does not infer currencies, automatically allocate or clear partial payments or grouped records, calculate formulas, or automatically reconcile fuzzy matches. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the selected worksheet (first by default), cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row references preserve the starting physical CSV line or worksheet row (implicit XLSX row numbers are inferred sequentially). The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Reconciliation and both review engines execute in a local Web Worker. Import parsing, preview quality counts, result rendering and structured cloning still run on the main thread and may briefly block for large files. The 20 MB limit remains; memory and speed depend on the browser and device. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
 
 ## Development
 
@@ -83,7 +93,7 @@ npm test
 npm run build
 ```
 
-Optional browser tests: install Python Playwright and Chromium, then run `python tests/browser-smoke.py`. Set `CHROMIUM_PATH` if using system Chromium. The browser test injects the built HTML into an isolated page and checks example reconciliation, filtering, searching, export, language switching, a compressed XLSX fixture, mobile overflow and no outgoing HTTP requests during use. It does not verify a public deployment.
+Optional browser tests: install Python Playwright 1.52.0, openpyxl 3.1.5 and the relevant browser engines, then run `python tests/browser-smoke.py`. Set `MATCHFLOW_BROWSER=firefox` or `MATCHFLOW_BROWSER=webkit` to select an alternative engine. Set `CHROMIUM_PATH` if using system Chromium. The browser tests inject the built HTML into an isolated page and checks example reconciliation, filtering, searching, export, language switching, a compressed XLSX fixture, mobile overflow and no outgoing HTTP requests during use. These tests do not verify a public deployment or native Safari on macOS/iOS.
 
 ## Publish
 
@@ -91,7 +101,7 @@ This project is hosted at [caye2404/matchflow](https://github.com/caye2404/match
 
 ## Support and roadmap
 
-If MatchFlow saves you time, star the repository, report a reproducible issue, or contribute a fix. GitHub Sponsors can be activated by the maintainer once approved; no payment link is currently claimed to be active. Planned: arbitrary-length keys and date normalization, cross-reference allocation review, cross-browser and additional workbook compatibility tests.
+If MatchFlow saves you time, star the repository, report a reproducible issue, or contribute a fix. GitHub Sponsors can be activated by the maintainer once approved; no payment link is currently claimed to be active. Planned: arbitrary-length keys and date normalization, cross-reference allocation review, additional workbook compatibility tests and persistent local review history.
 
 ## Español
 
