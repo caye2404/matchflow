@@ -99,6 +99,24 @@ with tempfile.TemporaryDirectory() as td:
         page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.locator('#smartRows select').first.input_value()=='pending'
         assert page.locator('#smartRows input').first.input_value()==''
+        # Save a reviewed session and restore it after replacing the working files.
+        decision.select_option('accepted')
+        note.fill('session note')
+        with page.expect_download() as saved: page.locator('#saveSession').click()
+        assert saved.value.suggested_filename=='matchflow-session.json'
+        session_path=Path(td)/'matchflow-session.json'
+        saved.value.save_as(str(session_path))
+        page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
+        page.once('dialog',lambda d:d.accept())
+        page.locator('#sessionFile').set_input_files(str(session_path))
+        expect(page.locator('#sessionMessage')).to_contain_text('1 decisiones recuperadas',timeout=30000)
+        assert page.locator('#smartRows select').first.input_value()=='accepted'
+        assert page.locator('#smartRows input').first.input_value()=='session note'
+        assert page.locator('.metric.matched strong').inner_text()=='0'
+        page.locator('#sessionFile').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':b'{}'})
+        expect(page.locator('#sessionMessage')).to_contain_text('Invalid session')
+        assert page.locator('#output').is_visible()
+        assert page.locator('#smartRows select').first.input_value()=='accepted'
         # Composite-key regression: same invoice number, distinct suppliers.
         page.locator('#fileA').set_input_files({'name':'multi-a.csv','mimeType':'text/csv','buffer':b'Invoice,Supplier,Amount\n001,A,10\n001,B,20'})
         page.locator('#fileB').set_input_files({'name':'multi-b.csv','mimeType':'text/csv','buffer':b'Reference,Vendor,Paid\n001,A,10\n001,B,20'})
@@ -163,7 +181,7 @@ with tempfile.TemporaryDirectory() as td:
         book=load_workbook(report_path,read_only=True,data_only=False)
         assert book.sheetnames==['Summary','All results','Exceptions','Smart suggestions','Financial review']
         summary=dict(book['Summary'].values)
-        assert summary['Version']=='1.0.1'
+        assert summary['Version']=='1.1.0'
         assert summary['Records A']==10000
         assert summary['Valid total A (text)']=='12500.00'
         assert summary['matched']==10000

@@ -4,7 +4,7 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v1.0.1
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v1.1.0
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
@@ -83,6 +83,10 @@ Source references retain CSV line numbers (including multiline quoted records) a
 ## Background delimited imports (v1.0.1)
 
 CSV, TSV and TXT parsing runs in independent local workers per dataset. Cancel an import or replace its file without retaining stale results. The 20 MB file limit remains; XLSX parsing, preview quality counts and rendering still use the main thread. No new dependencies or uploads.
+
+## Local sessions (v1.1)
+
+Save the current reconciliation to a local JSON file, containing imported data snapshots, mappings and manual review decisions. Reopen it to recalculate results; decisions are restored only to identical fresh suggestions. Invalid session files do not replace current work. A valid file prompts before replacing existing work. Sessions are plaintext, not encrypted; keep them private. No automatic storage or sync. Maximum 64 MiB, 2 million cells and 50,000 reviews. Full original workbook contents are not retained, only the selected imported tables. Save generation uses a worker; validation on reopen uses the main thread.
 
 ## Limitations and assumptions
 

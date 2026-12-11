@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Save and reopen local sessions including input snapshots, mappings and manual review notes.
+- Fresh reconciliation on reopen; review decisions reapplied only to identical suggestions.
+- Plaintext privacy warning, explicit replacement confirmation and malformed-session regression checks.
+
+
 ## 1.0.1
 
 - Local background CSV, TSV and TXT imports with independent cancellation and stale-result protection.
