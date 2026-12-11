@@ -1,7 +1,7 @@
 """Optional browser smoke test: pip install playwright; playwright install chromium."""
 from pathlib import Path
 import os, tempfile, zipfile
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 # Minimal real XLSX fixture, created without dependencies.
 with tempfile.TemporaryDirectory() as td:
@@ -36,22 +36,22 @@ with tempfile.TemporaryDirectory() as td:
         page.locator('#language').click();assert page.locator('html').get_attribute('lang')=='es'
         page.locator('#fileA').set_input_files(str(ROOT/'examples/invoices.csv'))
         page.locator('#fileB').set_input_files(str(xlsx))
-        page.wait_for_function("document.getElementById('nameB').textContent.includes('Payments')")
+        expect(page.locator('#nameB')).to_contain_text('Payments', timeout=15000)
         page.locator('#run').click();assert page.locator('.metric.matched strong').inner_text()=='1'
         assert page.locator('#sheetB option').count()==3
         assert '120' in page.locator('#previewTableB').inner_text()
         page.locator('#sheetB').select_option('1')
-        page.wait_for_function("document.getElementById('nameB').textContent.includes('Other')")
+        expect(page.locator('#nameB')).to_contain_text('Other', timeout=15000)
         assert page.locator('#output').is_hidden()
         assert '80' in page.locator('#previewTableB').inner_text()
         page.locator('#run').click()
         assert page.locator('.metric.difference strong').inner_text()=='1'
         page.locator('#sheetB').select_option('2')
-        page.wait_for_function("document.getElementById('message').textContent.includes('Empty file')")
+        expect(page.locator('#message')).to_contain_text('Empty file', timeout=15000)
         assert page.locator('#run').is_disabled()
         assert page.locator('#previewB').is_hidden()
         page.locator('#sheetB').select_option('0')
-        page.wait_for_function("!document.getElementById('run').disabled")
+        expect(page.locator('#run')).to_be_enabled(timeout=15000)
         assert '120' in page.locator('#previewTableB').inner_text()
         assert '1 importes inválidos' in page.locator('#qualityA').inner_text()
         page.locator('#amountA').select_option('Invoice')
@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory() as td:
         # Verify both review-only modes and their exports in the real UI.
         page.locator('#fileA').set_input_files({'name':'review-a.csv','mimeType':'text/csv','buffer':b'Invoice,Amount\nGROUP-1,100\nFuzzy-001,42\nPARTIAL,50'})
         page.locator('#fileB').set_input_files({'name':'review-b.csv','mimeType':'text/csv','buffer':b'Reference,Paid\nGROUP-1,40\nGROUP-1,60\nFuzzy 001,42\nPARTIAL,20'})
-        page.wait_for_function("!document.getElementById('run').disabled")
+        expect(page.locator('#run')).to_be_enabled(timeout=15000)
         page.locator('#smart').check()
         page.locator('#finance').check()
         page.locator('#run').click()
@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as td:
         # Composite-key regression: same invoice number, distinct suppliers.
         page.locator('#fileA').set_input_files({'name':'multi-a.csv','mimeType':'text/csv','buffer':b'Invoice,Supplier,Amount\n001,A,10\n001,B,20'})
         page.locator('#fileB').set_input_files({'name':'multi-b.csv','mimeType':'text/csv','buffer':b'Reference,Vendor,Paid\n001,A,10\n001,B,20'})
-        page.wait_for_function("!document.getElementById('run').disabled")
+        expect(page.locator('#run')).to_be_enabled(timeout=15000)
         page.locator('#key2A').select_option('Supplier')
         assert page.locator('#run').is_disabled()
         page.locator('#key2B').select_option('Vendor')
