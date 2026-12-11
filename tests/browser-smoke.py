@@ -181,7 +181,7 @@ with tempfile.TemporaryDirectory() as td:
         book=load_workbook(report_path,read_only=True,data_only=False)
         assert book.sheetnames==['Summary','All results','Exceptions','Smart suggestions','Financial review']
         summary=dict(book['Summary'].values)
-        assert summary['Version']=='1.1.0'
+        assert summary['Version']=='1.2.0'
         assert summary['Records A']==10000
         assert summary['Valid total A (text)']=='12500.00'
         assert summary['matched']==10000
@@ -197,6 +197,30 @@ with tempfile.TemporaryDirectory() as td:
         assert page.locator('.metric.matched span').inner_text()=='Coincide'
         assert page.locator('#excel').inner_text()=='Baixar relatório Excel ↓'
         page.locator('#language').select_option('es')
+        # Portable profile round-trip, including no source rows or notes.
+        import json
+        page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
+        page.locator('#profileName').fill('Proveedor mensual')
+        page.locator('#tolerance').fill('0.25')
+        page.locator('#finance').check()
+        with page.expect_download() as profile: page.locator('#saveProfile').click()
+        profile_path=Path(td)/'matchflow-profile.json'
+        profile.value.save_as(str(profile_path))
+        saved_profile=json.loads(profile_path.read_text(encoding='utf-8'))
+        assert set(saved_profile)=={'format','version','name','options','smart','finance'}
+        assert saved_profile['options']['tolerance']==25
+        page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
+        page.once('dialog',lambda d:d.accept())
+        page.locator('#profileFile').set_input_files(str(profile_path))
+        expect(page.locator('#profileMessage')).to_contain_text('Perfil aplicado')
+        assert page.locator('#tolerance').input_value()=='0.25'
+        assert page.locator('#finance').is_checked()
+        assert page.locator('#output').is_hidden()
+        bad={**saved_profile,'options':{**saved_profile['options'],'keyA':'missing-column'}}
+        page.locator('#profileFile').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':json.dumps(bad).encode()})
+        expect(page.locator('#profileMessage')).to_contain_text('Faltan columnas')
+        assert page.locator('#keyA').input_value()=='Invoice'
+        assert page.locator('#tolerance').input_value()=='0.25'
         page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors,errors

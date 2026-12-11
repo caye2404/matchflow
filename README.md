@@ -4,7 +4,7 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v1.1.0
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v1.2.0
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
@@ -87,6 +87,10 @@ CSV, TSV and TXT parsing runs in independent local workers per dataset. Cancel a
 ## Local sessions (v1.1)
 
 Save the current reconciliation to a local JSON file, containing imported data snapshots, mappings and manual review decisions. Reopen it to recalculate results; decisions are restored only to identical fresh suggestions. Invalid session files do not replace current work. A valid file prompts before replacing existing work. Sessions are plaintext, not encrypted; keep them private. No automatic storage or sync. Maximum 64 MiB, 2 million cells and 50,000 reviews. Full original workbook contents are not retained, only the selected imported tables. Save generation uses a worker; validation on reopen uses the main thread.
+
+## Reusable profiles (v1.2)
+
+Import two datasets, map columns and settings, name your profile and export its JSON file. On another reconciliation, import new datasets and open the saved profile. Exact column names must be present on the correct side; a missing column prevents any settings change. Applying a valid profile clears old results after confirmation and does not run reconciliation automatically. Profiles include names and rules only, not source records, filenames, totals or review notes. Column names and profile names may themselves be sensitive. No browser persistence or upload. Maximum 128 KiB per profile.
 
 ## Limitations and assumptions
 
