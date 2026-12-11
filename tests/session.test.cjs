@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../src/engine.js'),S=require('../src/session.js');
+const a=M.parseDelimited('id,amount\n\nINV-001,42'),b=M.parseDelimited('id,amount\nINV 001,42');
+const options={keyA:'id',keyB:'id',key2A:'',key2B:'',amountA:'amount',amountB:'amount',formatA:'dot',formatB:'dot',tolerance:0,ignoreCase:false};
+const suggestions=M.suggestMatches(M.reconcile(a,b,options)).suggestions;
+const review=M.reviewSuggestion(suggestions[0],'accepted','Check source','2026-01-01T00:00:00.000Z');
+const state={tables:[a,b],names:['invoices.csv','payments.csv'],options,smart:true,finance:false,reviews:[review]};
+test('session round trip preserves text keys, physical rows and review notes',()=>{const x=S.decode(S.encode(state));assert.deepEqual(x.tables,[a,b]);assert.deepEqual(x.reviews,[review]);assert.deepEqual(x.options,options)});
+test('does not store trusted reconciliation totals; recalculates results from source data',()=>{const x=S.decode(S.encode({...state,results:[{status:'matched'}],total:'999'}));assert.equal(x.results,undefined);assert.equal(x.total,undefined);assert.ok(M.reconcile(...x.tables,x.options).every(r=>r.status!=='matched'))});
+test('restores decisions only onto matching fresh suggestion identity',()=>{const x=S.restoreReviews(suggestions,[review]);assert.equal(x.applied,1);assert.equal(x.suggestions[0].decision,'accepted');assert.equal(suggestions[0].decision,undefined);const y=S.restoreReviews([{...suggestions[0],cents:4300}],[review]);assert.equal(y.unapplied,1);assert.equal(y.suggestions[0].decision,undefined)});
+test('rejects invalid mappings, missing rows and invalid reviews',()=>{for(const bad of [{options:{...options,keyA:'unknown'}},{options:{...options,amountA:'id'}},{tables:[{...a,rowNumbers:[0]},b]},{reviews:[{...review,decision:'confirmed'}]},{reviews:[review,review]},{smart:false}])assert.throws(()=>S.encode({...state,...bad}))});
+test('rejects malformed JSON and unsupported format versions',()=>{assert.throws(()=>S.decode('{'));assert.throws(()=>S.decode(JSON.stringify({...state,format:S.FORMAT,version:99})))});
+test('ignores extra untrusted properties and preserves literal note text',()=>{const x=S.decode(S.encode({...state,reviews:[{...review,note:'=1+1',extra:'not trusted'}]}));assert.equal(x.reviews[0].note,'=1+1');assert.equal(x.reviews[0].extra,undefined)});
