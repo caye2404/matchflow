@@ -73,6 +73,24 @@ with tempfile.TemporaryDirectory() as td:
         assert 'review_only' in Path(review.value.path()).read_text(encoding='utf-8-sig')
         with page.expect_download() as smart: page.locator('#smartDownload').click()
         assert 'suggestion_only' in Path(smart.value.path()).read_text(encoding='utf-8-sig')
+        decision=page.locator('#smartRows select').first
+        note=page.locator('#smartRows input').first
+        decision.select_option('accepted')
+        note.fill('verified manually')
+        assert '1 aceptadas' in page.locator('#smartSummary').inner_text()
+        assert page.locator('.metric.matched strong').inner_text()=='0'
+        with page.expect_download() as audited: page.locator('#smartDownload').click()
+        audit=Path(audited.value.path()).read_text(encoding='utf-8-sig')
+        assert 'accepted' in audit and 'verified manually' in audit and 'suggestion_only' in audit
+        page.locator('#language').click()
+        assert decision.input_value()=='accepted'
+        assert note.input_value()=='verified manually'
+        decision.select_option('rejected')
+        assert '1 rejected' in page.locator('#smartSummary').inner_text()
+        page.locator('#language').click()
+        page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
+        assert page.locator('#smartRows select').first.input_value()=='pending'
+        assert page.locator('#smartRows input').first.input_value()==''
         # Composite-key regression: same invoice number, distinct suppliers.
         page.locator('#fileA').set_input_files({'name':'multi-a.csv','mimeType':'text/csv','buffer':b'Invoice,Supplier,Amount\n001,A,10\n001,B,20'})
         page.locator('#fileB').set_input_files({'name':'multi-b.csv','mimeType':'text/csv','buffer':b'Reference,Vendor,Paid\n001,A,10\n001,B,20'})

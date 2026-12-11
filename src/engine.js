@@ -27,7 +27,8 @@ function suggestMatches(rows,{maxComparisons=50000}={}){
  const suggestions=candidates.filter(c=>countsA.get(c.a)===1&&countsB.get(c.b)===1).map(({a,b,reason})=>({keyA:a.r.key,keyB:b.r.key,rowA:a.r.a[0].row,rowB:b.r.b[0].row,cents:a.r.a[0].cents,reason}));
  return{suggestions,limited:false,comparisons};
 }
-function exportSuggestionsCSV(items){const safe=x=>{let s=String(x??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};return '\uFEFF'+[['key_A','key_B','row_A','row_B','amount','reason','status'],...items.map(x=>[x.keyA,x.keyB,x.rowA,x.rowB,(x.cents/100).toFixed(2),x.reason,'suggestion_only'])].map(r=>r.map(safe).join(',')).join('\r\n')}
+function reviewSuggestion(item,decision,note='',at=new Date().toISOString()){if(!['pending','accepted','rejected'].includes(decision))throw Error('Invalid review decision');if(typeof note!=='string'||note.length>500)throw Error('Review note exceeds 500 characters');if(typeof at!=='string'||!Number.isFinite(Date.parse(at)))throw Error('Invalid review date');return {...item,decision,note,reviewedAt:at}};
+function exportSuggestionsCSV(items){const safe=x=>{let s=String(x??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};return '\uFEFF'+[['key_A','key_B','row_A','row_B','amount','reason','decision','note','reviewed_at','status'],...items.map(x=>[x.keyA,x.keyB,x.rowA,x.rowB,(x.cents/100).toFixed(2),x.reason,x.decision||'pending',x.note||'',x.reviewedAt||'','suggestion_only'])].map(r=>r.map(safe).join(',')).join('\r\n')}
 
 /* Financial review: same-key groups only, no cross-key allocations or automatic confirmations. */
 function moneyString(n){const sign=n<0n?'-':'';if(n<0n)n=-n;return sign+(n/100n).toString()+'.'+(n%100n).toString().padStart(2,'0')}
@@ -48,4 +49,4 @@ function exportFinancialCSV(items){
  const safe=x=>{let s=String(x??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
  return '\uFEFF'+[['key','group_shape','review_reason','total_A','total_B','A_minus_B','rows_A','rows_B','status'],...items.map(x=>[x.key,x.shape,x.status,x.amountA,x.amountB,x.difference,x.rowsA.join('; '),x.rowsB.join('; '),'review_only'])].map(r=>r.map(safe).join(',')).join('\r\n');
 }
-return{parseDelimited,table,cents,reconcile,exportCSV,suggestMatches,exportSuggestionsCSV,financialReview,exportFinancialCSV};});
+return{parseDelimited,table,cents,reconcile,exportCSV,suggestMatches,exportSuggestionsCSV,reviewSuggestion,financialReview,exportFinancialCSV};});

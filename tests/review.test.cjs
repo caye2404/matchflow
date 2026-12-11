@@ -1,0 +1,8 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../src/engine.js'),R=require('../src/report.js');
+const item={keyA:'INV-001',keyB:'INV 001',rowA:2,rowB:3,cents:5000,reason:'normalized_key'};
+const at='2026-01-01T00:00:00.000Z';
+test('decision preserves original suggestion and does not modify source',()=>{const x=M.reviewSuggestion(item,'accepted','checked',at);assert.equal(x.decision,'accepted');assert.equal(x.note,'checked');assert.equal(x.reviewedAt,at);assert.equal(item.decision,undefined);assert.equal(x.keyA,item.keyA)});
+test('reject and return to pending',()=>{const x=M.reviewSuggestion(item,'rejected','wrong',at);const y=M.reviewSuggestion(x,'pending','',at);assert.equal(y.decision,'pending');assert.equal(y.note,'')});
+test('invalid decision, long note and timestamp rejected',()=>{for(const [d,n,t] of [['confirmed','',at],['accepted','a'.repeat(501),at],['pending','','bad']])assert.throws(()=>M.reviewSuggestion(item,d,n,t))});
+test('CSV includes decision and safe notes without claiming payment confirmed',()=>{const x=M.reviewSuggestion(item,'accepted','=1+1',at);const csv=M.exportSuggestionsCSV([x]);assert.ok(csv.includes('accepted'));assert.ok(csv.includes("'=1+1"));assert.ok(csv.includes('suggestion_only'));assert.ok(csv.includes(at))});
+test('Excel preserves literal review note and separate status',()=>{const x=M.reviewSuggestion(item,'rejected','check again',at);const s=R.reportSheets([], [x]);assert.ok(s[3].rows[1].includes('rejected'));assert.ok(s[3].rows[1].includes('check again'));assert.equal(s[3].rows[1].at(-1),'suggestion_only');assert.equal(s[0].rows.find(r=>r[0]==='Suggestions rejected')[1],1)});

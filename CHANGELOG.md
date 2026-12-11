@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+
+- Manual Smart Match decisions, optional notes and review timestamps.
+- Paginated suggestion review and CSV/XLSX audit fields.
+- Regression tests for decision handling and unchanged reconciliation.
+
+
 ## 0.6.0
 
 - Financial overview with exact source totals, invalid counts and status bars.
