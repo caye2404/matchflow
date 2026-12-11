@@ -42,6 +42,8 @@ with tempfile.TemporaryDirectory() as td:
         page.locator('#fileA').set_input_files(str(ROOT/'examples/invoices.csv'))
         page.locator('#fileB').set_input_files(str(xlsx))
         expect(page.locator('#nameB')).to_contain_text('Payments', timeout=15000)
+        expect(page.locator('#previewA')).to_be_visible(timeout=15000)
+        expect(page.locator('#run')).to_be_enabled(timeout=15000)
         page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000);assert page.locator('.metric.matched strong').inner_text()=='1'
         assert '12' in page.locator('#rows tr').first.inner_text()
         assert page.locator('#sheetB option').count()==3

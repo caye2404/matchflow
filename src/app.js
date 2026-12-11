@@ -21,7 +21,7 @@ async function chooseSheet(i,index){
 }
 function stopImport(i){const l=i?'B':'A';if(importWorkers[i]){importWorkers[i].terminate();importWorkers[i]=null}$('importStatus'+l).hidden=true;$('cancelImport'+l).hidden=true}
 function renderImportStatus(i){const l=i?'B':'A';if(!importWorkers[i])return;$('importStatus'+l).textContent=say('Reading delimited file locally…','Leyendo archivo de texto localmente…','Lendo arquivo de texto localmente…')}
-function startDelimitedImport(i,file,ver){
+async function startDelimitedImport(i,file,ver){
  const l=i?'B':'A',url=URL.createObjectURL(new Blob([MATCHFLOW_WORKER_SOURCE],{type:'text/javascript'}));let worker;
  try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
  importWorkers[i]=worker;$('importStatus'+l).hidden=false;$('cancelImport'+l).hidden=false;renderImportStatus(i);
@@ -29,7 +29,7 @@ function startDelimitedImport(i,file,ver){
  worker.onerror=()=>fail(say('File import failed. Try a smaller file.','Falló la importación. Probá un archivo más pequeño.','Falha na importação. Tente um arquivo menor.'));
  worker.onmessageerror=()=>fail(say('Could not read imported data.','No se pudieron leer los datos importados.','Não foi possível ler os dados importados.'));
  worker.onmessage=({data})=>{if(ver!==loads[i]||worker!==importWorkers[i])return;if(data.phase==='error'){fail(data.message);return}if(data.phase==='imported'){stopImport(i);populate(i,data.table,file.name)}};
- try{worker.postMessage({action:'importDelimited',file})}catch(e){fail(e.message)}
+ try{const buffer=await file.arrayBuffer();if(ver!==loads[i]||worker!==importWorkers[i])return;worker.postMessage({action:'importDelimited',buffer},[buffer])}catch(e){fail(e.message)}
 }
 function cancelImport(i){const l=i?'B':'A';if(!importWorkers[i])return;loads[i]++;stopImport(i);tables[i]=null;fileNames[i]='';$('file'+l).value='';$('name'+l).textContent='CSV · TSV · XLSX';clearPreview(l);reset();$('message').textContent=say('Import cancelled. Select a file to continue.','Importación cancelada. Elegí un archivo para continuar.','Importação cancelada. Escolha um arquivo para continuar.')}
 async function load(i,file){
@@ -40,7 +40,7 @@ async function load(i,file){
    const book=await openXlsx(await file.arrayBuffer());if(ver!==loads[i])return;books[i]=book;
    for(const [j,name] of book.sheetNames.entries()){const o=document.createElement('option');o.value=String(j);o.textContent=name;$('sheet'+l).append(o)}
    $('sheetWrap'+l).hidden=false;await chooseSheet(i,0);
-  }else if(/\.(csv|tsv|txt)$/i.test(file.name)){startDelimitedImport(i,file,ver)}
+  }else if(/\.(csv|tsv|txt)$/i.test(file.name)){await startDelimitedImport(i,file,ver)}
   else throw Error('Use CSV, TSV or XLSX');
  }catch(e){if(ver===loads[i])$('message').textContent=e.message}
 }
