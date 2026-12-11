@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Local worker generation of all four export formats, with transferable byte buffers.
+- Export cancellation without losing reconciliation results; stale exports prevented.
+- Cached summary across search/filter changes and cancellation browser tests.
+
+
 ## 0.7.0
 
 - Brazilian Portuguese interface alongside English and Spanish.

@@ -2,7 +2,7 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v0.7.0
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v0.8.0
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
@@ -44,11 +44,11 @@ Choose a primary and optional second reference column in each dataset, for examp
 
 ## Local worker (v0.5)
 
-Exact matching, Smart Match and financial review execute off the main UI thread via an embedded Blob Web Worker. The app reports real processing stages (not estimated percentages); cancellation terminates the worker, discards partial results and allows another run. Changing files or settings cancels stale work. No network access or server is required; the CSP allows only local Blob workers and still blocks connections. Modern browsers with Web Worker support are required. Import and export are not yet moved off-thread.
+Exact matching, Smart Match and financial review execute off the main UI thread via an embedded Blob Web Worker. The app reports real processing stages (not estimated percentages); cancellation terminates the worker, discards partial results and allows another run. Changing files or settings cancels stale work. No network access or server is required; the CSP allows only local Blob workers and still blocks connections. Modern browsers with Web Worker support are required. Import parsing still uses the main thread; export generation runs in a local worker.
 
 ## Professional reports (v0.6)
 
-Financial overview shows counts and exact totals of all valid amounts, including duplicates; invalid amounts are excluded and counted. These are source totals, not a cleared balance, and require a common currency. Export a local XLSX workbook with Summary, All results, Exceptions, Smart suggestions and Financial review sheets, including mapping options and review states. Money and identifiers are text to preserve precision and avoid formula execution; counts are numeric. No formulas, macros or external connections. Excel cell/row limits and a 150 MB archive cap apply; CSV is the fallback. Export uses the main thread. Smart suggestions support manual acceptance/rejection with optional notes.
+Financial overview shows counts and exact totals of all valid amounts, including duplicates; invalid amounts are excluded and counted. These are source totals, not a cleared balance, and require a common currency. Export a local XLSX workbook with Summary, All results, Exceptions, Smart suggestions and Financial review sheets, including mapping options and review states. Money and identifiers are text to preserve precision and avoid formula execution; counts are numeric. No formulas, macros or external connections. Excel cell/row limits and a 150 MB archive cap apply; CSV is the fallback. Export generation runs in a local worker. Smart suggestions support manual acceptance/rejection with optional notes.
 
 ## Manual suggestion review (v0.6.1)
 
@@ -61,6 +61,10 @@ Select English, Spanish or Brazilian Portuguese in the header. Main interface la
 ## Português
 
 Compare duas planilhas CSV, TSV ou XLSX sem enviar arquivos a servidores. Selecione as chaves, as colunas de valores e o formato numérico. Revise diferenças e duplicidades e exporte os relatórios. As sugestões não confirmam pagamentos automaticamente.
+
+## Background exports (v0.8)
+
+All four exports (XLSX, full CSV, suggestion CSV and financial CSV) are generated in a local worker. Cancel export retains reconciliation results; changing source files or settings cancels stale exports. Exports reflect the state at the time the export button is pressed. Large XLSX generation still uses memory and remains subject to prior limits. Input parsing, preview counts, structured cloning and rendering still run on the main thread. No uploads or runtime dependencies.
 
 ## Limitations and assumptions
 
