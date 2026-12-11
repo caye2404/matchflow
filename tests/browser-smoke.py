@@ -72,6 +72,22 @@ with tempfile.TemporaryDirectory() as td:
         assert 'review_only' in Path(review.value.path()).read_text(encoding='utf-8-sig')
         with page.expect_download() as smart: page.locator('#smartDownload').click()
         assert 'suggestion_only' in Path(smart.value.path()).read_text(encoding='utf-8-sig')
+        # Composite-key regression: same invoice number, distinct suppliers.
+        page.locator('#fileA').set_input_files({'name':'multi-a.csv','mimeType':'text/csv','buffer':b'Invoice,Supplier,Amount\n001,A,10\n001,B,20'})
+        page.locator('#fileB').set_input_files({'name':'multi-b.csv','mimeType':'text/csv','buffer':b'Reference,Vendor,Paid\n001,A,10\n001,B,20'})
+        page.wait_for_function("!document.getElementById('run').disabled")
+        page.locator('#key2A').select_option('Supplier')
+        assert page.locator('#run').is_disabled()
+        page.locator('#key2B').select_option('Vendor')
+        assert page.locator('#smart').is_disabled()
+        page.locator('#run').click()
+        assert page.locator('.metric.matched strong').inner_text()=='2'
+        page.locator('#key2A').select_option('Invoice')
+        assert page.locator('#run').is_disabled()
+        assert page.locator('#output').is_hidden()
+        page.locator('#key2A').select_option('Supplier')
+        page.locator('#run').click()
+        assert page.locator('.metric.duplicate strong').inner_text()=='0'
         page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors,errors
