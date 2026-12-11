@@ -2,6 +2,7 @@
 from pathlib import Path
 import os, tempfile, zipfile
 from playwright.sync_api import sync_playwright, expect
+from openpyxl import load_workbook
 ROOT=Path(__file__).resolve().parents[1]
 # Minimal real XLSX fixture, created without dependencies.
 with tempfile.TemporaryDirectory() as td:
@@ -110,6 +111,15 @@ with tempfile.TemporaryDirectory() as td:
             assert 'xl/worksheets/sheet5.xml' in report.namelist()
             assert b'Financial review' in report.read('xl/workbook.xml')
             assert b'<f>' not in report.read('xl/worksheets/sheet2.xml')
+        book=load_workbook(excel.value.path(),read_only=True,data_only=False)
+        assert book.sheetnames==['Summary','All results','Exceptions','Smart suggestions','Financial review']
+        summary=dict(book['Summary'].values)
+        assert summary['Records A']==10000
+        assert summary['Valid total A (text)']=='12500.00'
+        assert summary['matched']==10000
+        assert book['All results']['A2'].value=='REF-000000'
+        assert book['All results']['G2'].value=='0.00'
+        book.close()
         assert page.locator('#totals .metric').count()==4
         assert page.locator('#statusBars .bar-row').count()==6
         page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
