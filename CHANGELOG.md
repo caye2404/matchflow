@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0
+
+- Preserve source CSV line and XLSX worksheet row references.
+- Exact integer formatting of differences and suggestions.
+- Block overlapping key/amount mappings and reject malformed workbook entries.
+- Document audit scope and regression coverage.
+
+
 ## 0.8.0
 
 - Local worker generation of all four export formats, with transferable byte buffers.
