@@ -1,0 +1,65 @@
+name: Publish MatchFlow 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: matchflow-release-v1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_COMMIT: 8f12ec1df480f03391b1b0e6d512e98a66226b1b
+      RELEASE_TAG: v1.0.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8f12ec1df480f03391b1b0e6d512e98a66226b1b
+          persist-credentials: false
+      - name: Confirm previously approved release commit
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          test "$(node -p "require('./package.json').version")" = "1.0.0"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48693969236" --jq '[.head_sha,.conclusion] | @tsv' | grep -Fx "$(printf '%s\tsuccess' "$RELEASE_COMMIT")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48693967538" --jq '[.head_sha,.conclusion] | @tsv' | grep -Fx "$(printf '%s\tsuccess' "$RELEASE_COMMIT")"
+      - name: Prepare and publish verified standalone asset
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Tag already exists without a visible release; maintainer review required."
+            exit 1
+          fi
+          npm test
+          npm run build
+          git diff --exit-code -- index.html
+          cp index.html matchflow-v1.0.0.html
+          sha256sum matchflow-v1.0.0.html > SHA256SUMS.txt
+          cat > release-notes.md <<'EOF'
+          First official release of MatchFlow by CayeLab.
+
+          - Private, local spreadsheet reconciliation in your browser.
+          - CSV, TSV and XLSX import; exact and composite-key matching.
+          - Smart suggestions, manual review, and financial group review.
+          - Complete CSV exports and five-sheet Excel reports.
+          - English, Spanish and Brazilian Portuguese.
+          - 54 unit tests and Chromium, Firefox and WebKit smoke checks passed on this release commit.
+
+          Download the standalone HTML and open it in a modern browser. No installation or runtime packages are required.
+          Verify the checksum in SHA256SUMS.txt if desired.
+          Review the README and audit limitations before accounting use. Suggestions do not confirm payments. This is not independently certified accounting software.
+
+          Live application: https://caye2404.github.io/matchflow/
+          EOF
+          gh release create "$RELEASE_TAG" matchflow-v1.0.0.html SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$RELEASE_COMMIT" --title "MatchFlow 1.0.0" --notes-file release-notes.md --latest
