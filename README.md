@@ -4,7 +4,7 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v1.2.0
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v1.3.0
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
@@ -17,6 +17,10 @@ Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Espa�
 | CSV, TSV, XLSX and worksheet selection | Exact amounts and composite keys | Exceptions, partial payments, manual suggestion decisions | Full CSV and five-sheet Excel workbook |
 
 **Privacy by design:** no file upload, backend, analytics or runtime packages. See the [audit scope](AUDIT.md), [security policy](SECURITY.md) and limitations below. Do not use MatchFlow alone to authorize payments.
+
+## Visual experience (v1.3)
+
+Easy mode is the default: choose two files, confirm mappings and numeric formats, compare, then review the real group-count chart and exceptions. The chart shows reference groups, not monetary totals. Professional mode reveals the previous detailed controls, financial summaries, sessions and profiles. Switching modes does not change reconciliation settings or source data. The interface initially follows the browser's English, Spanish or Portuguese language preference; a manual language selector remains available.
 
 ## Quick start
 

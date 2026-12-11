@@ -27,6 +27,11 @@ with tempfile.TemporaryDirectory() as td:
         page.on('request',lambda r: network.append(r.url) if r.url.startswith(('http:','https:')) else None)
         page.set_content((ROOT/'index.html').read_text(encoding='utf-8'))
         network.clear()
+        assert page.locator('body').get_attribute('data-mode')=='easy'
+        assert page.locator('#profilePanel').is_hidden()
+        assert page.locator('#sessionPanel').is_hidden()
+        assert page.locator('#keyA').is_hidden()
+        page.locator('#mode').select_option('pro')
         page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.locator('#rows tr').count()==7
         assert page.locator('.metric.matched strong').inner_text()=='2'
@@ -181,7 +186,7 @@ with tempfile.TemporaryDirectory() as td:
         book=load_workbook(report_path,read_only=True,data_only=False)
         assert book.sheetnames==['Summary','All results','Exceptions','Smart suggestions','Financial review']
         summary=dict(book['Summary'].values)
-        assert summary['Version']=='1.2.0'
+        assert summary['Version']=='1.3.0'
         assert summary['Records A']==10000
         assert summary['Valid total A (text)']=='12500.00'
         assert summary['matched']==10000
@@ -222,6 +227,21 @@ with tempfile.TemporaryDirectory() as td:
         assert page.locator('#keyA').input_value()=='Invoice'
         assert page.locator('#tolerance').input_value()=='0.25'
         page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
+        page.locator('#mode').select_option('easy')
+        expect(page.locator('#visualRing')).to_be_visible()
+        assert page.locator('#visualMatched').inner_text()=='2'
+        assert page.locator('#visualReview').inner_text()=='5'
+        assert page.locator('#visualPercent').inner_text()=='29%'
+        assert page.locator('#metrics').is_hidden()
+        assert page.locator('#key2A').is_hidden()
+        assert page.locator('#profilePanel').is_hidden()
+        page.locator('#showReview').click()
+        assert page.locator('#rows tr').count()==5
+        page.locator('#showAll').click()
+        assert page.locator('#rows tr').count()==7
+        page.locator('#mode').select_option('pro')
+        assert page.locator('#profilePanel').is_visible()
+        assert page.locator('#rows tr').count()==7
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors,errors
         assert not network,network
