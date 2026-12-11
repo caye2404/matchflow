@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Local background CSV, TSV and TXT imports with independent cancellation and stale-result protection.
+- Browser checks for cancellation, rapid replacement and large-file import.
+
+
 ## 1.0.0
 
 - Official visual identity and self-contained favicon.

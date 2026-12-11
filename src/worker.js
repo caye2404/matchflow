@@ -1,7 +1,12 @@
 /* Local reconciliation worker. Never makes network requests. */
 'use strict';
-self.onmessage=({data})=>{
+self.onmessage=async ({data})=>{
  try{
+  if(data.action==='importDelimited'){
+   if(!data.file||data.file.size>20*1024*1024)throw Error('Maximum file size: 20 MB');
+   const table=MatchFlow.parseDelimited(await data.file.text());
+   self.postMessage({phase:'imported',table});return;
+  }
   if(data.action==='export'){
    const {kind,results,suggestions,financial,meta}=data;
    self.postMessage({phase:'export'});
