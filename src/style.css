@@ -3,3 +3,5 @@
 details{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}summary{cursor:pointer;font-weight:650;color:var(--mint)}details p{margin:8px 0}.preview{max-height:240px}.panel{min-width:0}.preview td{max-width:180px}.preview th{max-width:180px;overflow:hidden;text-overflow:ellipsis}
 
 .totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.totals .metric strong{font-size:clamp(14px,2vw,20px);overflow-wrap:anywhere}.status-bars{display:grid;gap:8px;margin:15px 0}.bar-row{display:grid;grid-template-columns:minmax(85px,140px) 1fr 55px;gap:8px;align-items:center;font-size:12px}.bar-track{height:9px;background:#263449;border-radius:9px;overflow:hidden}.bar-fill{height:100%;background:#90a9d6;border-radius:9px}.bar-fill.matched{background:var(--mint)}.bar-fill.difference,.bar-fill.duplicate{background:var(--amber)}.bar-fill.invalid{background:var(--rose)}#excel{margin:5px 0 14px}
+
+#smartRows td{max-width:none}#smartRows select{min-width:155px}#smartRows input{min-width:200px}.review-pagination{margin:12px 0}

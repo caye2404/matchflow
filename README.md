@@ -2,7 +2,7 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español · v0.6.0
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español · v0.6.1
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
@@ -48,7 +48,11 @@ Exact matching, Smart Match and financial review execute off the main UI thread 
 
 ## Professional reports (v0.6)
 
-Financial overview shows counts and exact totals of all valid amounts, including duplicates; invalid amounts are excluded and counted. These are source totals, not a cleared balance, and require a common currency. Export a local XLSX workbook with Summary, All results, Exceptions, Smart suggestions and Financial review sheets, including mapping options and review states. Money and identifiers are text to preserve precision and avoid formula execution; counts are numeric. No formulas, macros or external connections. Excel cell/row limits and a 150 MB archive cap apply; CSV is the fallback. Export uses the main thread. Manual acceptance/rejection is pending.
+Financial overview shows counts and exact totals of all valid amounts, including duplicates; invalid amounts are excluded and counted. These are source totals, not a cleared balance, and require a common currency. Export a local XLSX workbook with Summary, All results, Exceptions, Smart suggestions and Financial review sheets, including mapping options and review states. Money and identifiers are text to preserve precision and avoid formula execution; counts are numeric. No formulas, macros or external connections. Excel cell/row limits and a 150 MB archive cap apply; CSV is the fallback. Export uses the main thread. Smart suggestions support manual acceptance/rejection with optional notes.
+
+## Manual suggestion review (v0.6.1)
+
+Each Smart Match suggestion can be accepted, rejected or marked pending, with an optional note of up to 500 characters. Review decisions and timestamps appear in CSV and Excel exports. All suggestions are accessible through pagination (50 per page). Decisions are session-only and reset on a new run or changes to source/mapping settings. Export before making changes. Accepting a suggestion does not change the exact reconciliation report, clear a payment, or modify source data. Financial group review remains read-only.
 
 ## Limitations and assumptions
 
