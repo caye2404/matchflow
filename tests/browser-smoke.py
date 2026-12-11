@@ -102,6 +102,16 @@ with tempfile.TemporaryDirectory() as td:
         expect(page.locator('#output')).to_be_visible(timeout=30000)
         assert page.locator('.metric.matched strong').inner_text().replace(',','').replace('.','')=='10000'
         assert page.locator('#rows tr').count()==300
+        # Inspect the actual downloaded workbook.
+        with page.expect_download() as excel: page.locator('#excel').click()
+        assert excel.value.suggested_filename=='matchflow-report.xlsx'
+        with zipfile.ZipFile(excel.value.path()) as report:
+            assert report.testzip() is None
+            assert 'xl/worksheets/sheet5.xml' in report.namelist()
+            assert b'Financial review' in report.read('xl/workbook.xml')
+            assert b'<f>' not in report.read('xl/worksheets/sheet2.xml')
+        assert page.locator('#totals .metric').count()==4
+        assert page.locator('#statusBars .bar-row').count()==6
         page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors,errors
