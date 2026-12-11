@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Reusable portable reconciliation profiles with named mappings, numeric formats, tolerance and review options.
+- Exact column compatibility validation, replacement confirmation, no source records or review notes in profiles.
+- Six unit tests and browser regression checks for export, apply and missing columns.
+
+
 ## 1.1.0
 
 - Save and reopen local sessions including input snapshots, mappings and manual review notes.
