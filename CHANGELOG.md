@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+
+- Official visual identity and self-contained favicon.
+- Launch documentation and supported workflow overview.
+- Required browser smoke checks configured for Chromium, Firefox and WebKit.
+- Existing privacy, reconciliation, review and Excel export controls retained.
+
+
 ## 0.9.0
 
 - Preserve source CSV line and XLSX worksheet row references.

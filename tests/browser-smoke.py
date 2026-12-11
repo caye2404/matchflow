@@ -14,9 +14,13 @@ with tempfile.TemporaryDirectory() as td:
         z.writestr('xl/worksheets/sheet2.xml','<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row><c r="A1" t="inlineStr"><is><t>Reference</t></is></c><c r="B1" t="inlineStr"><is><t>Paid</t></is></c></row><row><c r="A2" t="inlineStr"><is><t>INV-001</t></is></c><c r="B2"><v>80</v></c></row></sheetData></worksheet>')
         z.writestr('xl/worksheets/sheet3.xml','<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>')
     with sync_playwright() as p:
-        args={'headless':True,'args':['--no-sandbox']}
-        if os.getenv('CHROMIUM_PATH'):args['executable_path']=os.environ['CHROMIUM_PATH']
-        browser=p.chromium.launch(**args)
+        engine=os.getenv('MATCHFLOW_BROWSER','chromium')
+        if engine not in ('chromium','firefox','webkit'):raise ValueError('Unsupported test browser')
+        args={'headless':True}
+        if engine=='chromium':
+            args['args']=['--no-sandbox']
+            if os.getenv('CHROMIUM_PATH'):args['executable_path']=os.environ['CHROMIUM_PATH']
+        browser=getattr(p,engine).launch(**args)
         page=browser.new_page(viewport={'width':1280,'height':950},accept_downloads=True)
         errors=[]; network=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
@@ -147,6 +151,7 @@ with tempfile.TemporaryDirectory() as td:
         book=load_workbook(report_path,read_only=True,data_only=False)
         assert book.sheetnames==['Summary','All results','Exceptions','Smart suggestions','Financial review']
         summary=dict(book['Summary'].values)
+        assert summary['Version']=='1.0.0'
         assert summary['Records A']==10000
         assert summary['Valid total A (text)']=='12500.00'
         assert summary['matched']==10000
