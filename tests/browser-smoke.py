@@ -121,6 +121,17 @@ with tempfile.TemporaryDirectory() as td:
         expect(page.locator('#output')).to_be_visible(timeout=30000)
         assert page.locator('.metric.matched strong').inner_text().replace(',','').replace('.','')=='10000'
         assert page.locator('#rows tr').count()==300
+        # Cancel export before the worker responds; results must remain.
+        page.evaluate("() => { document.getElementById('excel').click(); document.getElementById('cancelExport').click(); }")
+        expect(page.locator('#excel')).to_be_enabled()
+        expect(page.locator('#output')).to_be_visible()
+        expect(page.locator('#exportMessage')).to_contain_text('Exportación cancelada')
+        assert page.locator('.metric.matched strong').inner_text().replace(',','').replace('.','')=='10000'
+        # Changing settings cancels the export and invalidates stale results.
+        page.evaluate("() => { document.getElementById('excel').click(); const el=document.getElementById('tolerance'); el.dispatchEvent(new Event('change')); }")
+        expect(page.locator('#output')).to_be_hidden()
+        expect(page.locator('#cancelExport')).to_be_hidden()
+        page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=30000)
         # Inspect the actual downloaded workbook.
         with page.expect_download() as excel: page.locator('#excel').click()
         assert excel.value.suggested_filename=='matchflow-report.xlsx'
