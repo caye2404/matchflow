@@ -4,7 +4,7 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v1.0.0
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v1.0.1
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
@@ -54,7 +54,7 @@ Choose a primary and optional second reference column in each dataset, for examp
 
 ## Local worker (v0.5)
 
-Exact matching, Smart Match and financial review execute off the main UI thread via an embedded Blob Web Worker. The app reports real processing stages (not estimated percentages); cancellation terminates the worker, discards partial results and allows another run. Changing files or settings cancels stale work. No network access or server is required; the CSP allows only local Blob workers and still blocks connections. Modern browsers with Web Worker support are required. Import parsing still uses the main thread; export generation runs in a local worker.
+Exact matching, Smart Match and financial review execute off the main UI thread via an embedded Blob Web Worker. The app reports real processing stages (not estimated percentages); cancellation terminates the worker, discards partial results and allows another run. Changing files or settings cancels stale work. No network access or server is required; the CSP allows only local Blob workers and still blocks connections. Modern browsers with Web Worker support are required. XLSX import parsing still uses the main thread; export generation runs in a local worker.
 
 ## Professional reports (v0.6)
 
@@ -74,15 +74,19 @@ Compare duas planilhas CSV, TSV ou XLSX sem enviar arquivos a servidores. Seleci
 
 ## Background exports (v0.8)
 
-All four exports (XLSX, full CSV, suggestion CSV and financial CSV) are generated in a local worker. Cancel export retains reconciliation results; changing source files or settings cancels stale exports. Exports reflect the state at the time the export button is pressed. Large XLSX generation still uses memory and remains subject to prior limits. Input parsing, preview counts, structured cloning and rendering still run on the main thread. No uploads or runtime dependencies.
+All four exports (XLSX, full CSV, suggestion CSV and financial CSV) are generated in a local worker. Cancel export retains reconciliation results; changing source files or settings cancels stale exports. Exports reflect the state at the time the export button is pressed. Large XLSX generation still uses memory and remains subject to prior limits. XLSX input parsing, preview counts, structured cloning and rendering still run on the main thread. No uploads or runtime dependencies.
 
 ## Release candidate audit (v0.9)
 
 Source references retain CSV line numbers (including multiline quoted records) and worksheet row numbers. Same-column key/amount mappings are rejected. Display and CSV amounts use integer formatting rather than floating-point division. XLSX rejects duplicate cells, invalid shared-string indices and unsupported XML declarations, and checks ZIP entry bounds. See [AUDIT.md](AUDIT.md) for the scope and remaining risks.
 
+## Background delimited imports (v1.0.1)
+
+CSV, TSV and TXT parsing runs in independent local workers per dataset. Cancel an import or replace its file without retaining stale results. The 20 MB file limit remains; XLSX parsing, preview quality counts and rendering still use the main thread. No new dependencies or uploads.
+
 ## Limitations and assumptions
 
-This is an open-source spreadsheet reconciliation tool, not a certified accounting system. It matches a unique single or composite text key on each side and two-decimal amounts in the same currency. It does not infer currencies, automatically allocate or clear partial payments or grouped records, calculate formulas, or automatically reconcile fuzzy matches. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the selected worksheet (first by default), cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row references preserve the starting physical CSV line or worksheet row (implicit XLSX row numbers are inferred sequentially). The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Reconciliation and both review engines execute in a local Web Worker. Import parsing, preview quality counts, result rendering and structured cloning still run on the main thread and may briefly block for large files. The 20 MB limit remains; memory and speed depend on the browser and device. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
+This is an open-source spreadsheet reconciliation tool, not a certified accounting system. It matches a unique single or composite text key on each side and two-decimal amounts in the same currency. It does not infer currencies, automatically allocate or clear partial payments or grouped records, calculate formulas, or automatically reconcile fuzzy matches. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the selected worksheet (first by default), cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row references preserve the starting physical CSV line or worksheet row (implicit XLSX row numbers are inferred sequentially). The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Reconciliation and both review engines execute in a local Web Worker. XLSX import parsing, preview quality counts, result rendering and structured cloning still run on the main thread and may briefly block for large files. The 20 MB limit remains; memory and speed depend on the browser and device. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
 
 ## Development
 

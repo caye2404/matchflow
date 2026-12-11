@@ -42,6 +42,8 @@ with tempfile.TemporaryDirectory() as td:
         page.locator('#fileA').set_input_files(str(ROOT/'examples/invoices.csv'))
         page.locator('#fileB').set_input_files(str(xlsx))
         expect(page.locator('#nameB')).to_contain_text('Payments', timeout=15000)
+        expect(page.locator('#previewA')).to_be_visible(timeout=15000)
+        expect(page.locator('#run')).to_be_enabled(timeout=15000)
         page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000);assert page.locator('.metric.matched strong').inner_text()=='1'
         assert '12' in page.locator('#rows tr').first.inner_text()
         assert page.locator('#sheetB option').count()==3
@@ -118,6 +120,16 @@ with tempfile.TemporaryDirectory() as td:
         expect(page.locator('#output')).to_be_hidden()
         expect(page.locator('#download')).to_be_disabled()
         expect(page.locator('#run')).to_be_enabled()
+        # Cancel a delimited import before its worker can publish a result.
+        page.evaluate("() => { const el=document.getElementById('fileA'); const d=new DataTransfer(); d.items.add(new File(['Invoice,Amount\\nSTALE,1'],'cancel.csv')); el.files=d.files; el.dispatchEvent(new Event('change')); document.getElementById('cancelImportA').click(); }")
+        expect(page.locator('#run')).to_be_disabled()
+        expect(page.locator('#previewA')).to_be_hidden()
+        expect(page.locator('#cancelImportA')).to_be_hidden()
+        expect(page.locator('#message')).to_contain_text('Importación cancelada')
+        # A rapid replacement must never publish the earlier file.
+        page.evaluate("() => { const el=document.getElementById('fileA'); for(const [name,value] of [['old.csv','OLD'],['new.csv','NEW']]){const d=new DataTransfer();d.items.add(new File(['Invoice,Amount\\n'+value+',1'],name));el.files=d.files;el.dispatchEvent(new Event('change'))} }")
+        expect(page.locator('#previewTableA')).to_contain_text('NEW',timeout=15000)
+        assert 'OLD' not in page.locator('#previewTableA').inner_text()
         # 10,000 distinct records per side, with an exact result count.
         content='Invoice,Amount\n'+'\n'.join(f'REF-{i:06d},1.25' for i in range(10000))
         for l in ['A','B']:
@@ -151,7 +163,7 @@ with tempfile.TemporaryDirectory() as td:
         book=load_workbook(report_path,read_only=True,data_only=False)
         assert book.sheetnames==['Summary','All results','Exceptions','Smart suggestions','Financial review']
         summary=dict(book['Summary'].values)
-        assert summary['Version']=='1.0.0'
+        assert summary['Version']=='1.0.1'
         assert summary['Records A']==10000
         assert summary['Valid total A (text)']=='12500.00'
         assert summary['matched']==10000
