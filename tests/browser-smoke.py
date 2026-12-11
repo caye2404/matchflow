@@ -111,7 +111,9 @@ with tempfile.TemporaryDirectory() as td:
             assert 'xl/worksheets/sheet5.xml' in report.namelist()
             assert b'Financial review' in report.read('xl/workbook.xml')
             assert b'<f>' not in report.read('xl/worksheets/sheet2.xml')
-        book=load_workbook(excel.value.path(),read_only=True,data_only=False)
+        report_path=Path(td)/'matchflow-report.xlsx'
+        excel.value.save_as(str(report_path))
+        book=load_workbook(report_path,read_only=True,data_only=False)
         assert book.sheetnames==['Summary','All results','Exceptions','Smart suggestions','Financial review']
         summary=dict(book['Summary'].values)
         assert summary['Records A']==10000
