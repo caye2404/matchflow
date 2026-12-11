@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as td:
         page.on('request',lambda r: network.append(r.url) if r.url.startswith(('http:','https:')) else None)
         page.set_content((ROOT/'index.html').read_text(encoding='utf-8'))
         network.clear()
-        page.locator('#demo').click()
+        page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.locator('#rows tr').count()==7
         assert page.locator('.metric.matched strong').inner_text()=='2'
         assert page.locator('.metric.duplicate strong').inner_text()=='1'
@@ -37,14 +37,14 @@ with tempfile.TemporaryDirectory() as td:
         page.locator('#fileA').set_input_files(str(ROOT/'examples/invoices.csv'))
         page.locator('#fileB').set_input_files(str(xlsx))
         expect(page.locator('#nameB')).to_contain_text('Payments', timeout=15000)
-        page.locator('#run').click();assert page.locator('.metric.matched strong').inner_text()=='1'
+        page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000);assert page.locator('.metric.matched strong').inner_text()=='1'
         assert page.locator('#sheetB option').count()==3
         assert '120' in page.locator('#previewTableB').inner_text()
         page.locator('#sheetB').select_option('1')
         expect(page.locator('#nameB')).to_contain_text('Other', timeout=15000)
         assert page.locator('#output').is_hidden()
         assert '80' in page.locator('#previewTableB').inner_text()
-        page.locator('#run').click()
+        page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.locator('.metric.difference strong').inner_text()=='1'
         page.locator('#sheetB').select_option('2')
         expect(page.locator('#message')).to_contain_text('Empty file', timeout=15000)
@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory() as td:
         expect(page.locator('#run')).to_be_enabled(timeout=15000)
         page.locator('#smart').check()
         page.locator('#finance').check()
-        page.locator('#run').click()
+        page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.locator('#smartRows tr').count()==1
         assert page.locator('#financeRows tr').count()==2
         assert page.locator('.metric.matched strong').inner_text()=='0'
@@ -80,15 +80,29 @@ with tempfile.TemporaryDirectory() as td:
         assert page.locator('#run').is_disabled()
         page.locator('#key2B').select_option('Vendor')
         assert page.locator('#smart').is_disabled()
-        page.locator('#run').click()
+        page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.locator('.metric.matched strong').inner_text()=='2'
         page.locator('#key2A').select_option('Invoice')
         assert page.locator('#run').is_disabled()
         assert page.locator('#output').is_hidden()
         page.locator('#key2A').select_option('Supplier')
-        page.locator('#run').click()
+        page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.locator('.metric.duplicate strong').inner_text()=='0'
-        page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click()
+        # Cancel synchronously before the worker can publish a result, then run again.
+        page.evaluate("() => { document.getElementById('run').click(); document.getElementById('cancel').click(); }")
+        expect(page.locator('#output')).to_be_hidden()
+        expect(page.locator('#download')).to_be_disabled()
+        expect(page.locator('#run')).to_be_enabled()
+        # 10,000 distinct records per side, with an exact result count.
+        content='Invoice,Amount\n'+'\n'.join(f'REF-{i:06d},1.25' for i in range(10000))
+        for l in ['A','B']:
+            page.locator('#file'+l).set_input_files({'name':'large-'+l+'.csv','mimeType':'text/csv','buffer':content.encode()})
+        expect(page.locator('#run')).to_be_enabled(timeout=15000)
+        page.locator('#run').click()
+        expect(page.locator('#output')).to_be_visible(timeout=30000)
+        assert page.locator('.metric.matched strong').inner_text().replace(',','').replace('.','')=='10000'
+        assert page.locator('#rows tr').count()==300
+        page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors,errors
         assert not network,network

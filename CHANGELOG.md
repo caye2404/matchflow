@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Local Web Worker for exact and review engines.
+- Processing stage indicator, cancellation and stale-result protection.
+- Browser regression tests for async execution, cancellation and larger datasets.
+
+
 ## 0.4.1
 
 - Optional second key in both datasets with collision-safe tuple encoding.
