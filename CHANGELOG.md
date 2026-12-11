@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Financial overview with exact source totals, invalid counts and status bars.
+- Five-sheet Excel export with mapping metadata and safe text cells.
+- Regression tests and browser download checks.
+
+
 ## 0.5.0
 
 - Local Web Worker for exact and review engines.
