@@ -2,7 +2,7 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español · v0.4.1
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español · v0.5.0
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
@@ -42,9 +42,13 @@ Select any supported worksheet from each XLSX file independently. CSV/TSV and XL
 
 Choose a primary and optional second reference column in each dataset, for example invoice number + supplier ID, or invoice + date (exact text, no date parsing). Both datasets must use the same component order and distinct key/amount columns. Blank components are invalid. Tuple encoding is collision-safe; composite keys are shown and exported as JSON arrays of strings. Case folding is optional and applies to both components. Exact matching and same-reference financial review support composite keys; fuzzy Smart Match is deliberately disabled for them. This release supports exactly two key columns, not arbitrary-length mappings.
 
+## Local worker (v0.5)
+
+Exact matching, Smart Match and financial review execute off the main UI thread via an embedded Blob Web Worker. The app reports real processing stages (not estimated percentages); cancellation terminates the worker, discards partial results and allows another run. Changing files or settings cancels stale work. No network access or server is required; the CSP allows only local Blob workers and still blocks connections. Modern browsers with Web Worker support are required. Import and export are not yet moved off-thread.
+
 ## Limitations and assumptions
 
-This is a first public-release candidate, not a certified accounting system. It matches a unique single or composite text key on each side and two-decimal amounts in the same currency. It does not infer currencies, automatically allocate or clear partial payments or grouped records, calculate formulas, or automatically reconcile fuzzy matches. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the selected worksheet (first by default), cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row numbers are logical record positions, not necessarily physical file line or sheet row numbers. The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Very large files may temporarily freeze the browser. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
+This is a first public-release candidate, not a certified accounting system. It matches a unique single or composite text key on each side and two-decimal amounts in the same currency. It does not infer currencies, automatically allocate or clear partial payments or grouped records, calculate formulas, or automatically reconcile fuzzy matches. Keys are trimmed, and case folding is opt-in. Use text CSV exports to preserve formatted identifiers and leading zeroes. XLSX reads the selected worksheet (first by default), cached values and raw cell contents, not formatting; old XLS, macros, encrypted and ZIP64 workbooks are unsupported. Empty rows are omitted; report row numbers are logical record positions, not necessarily physical file line or sheet row numbers. The import limit is 20 MB per file and expanded XLSX entries are capped at 100 MB. Reconciliation and both review engines execute in a local Web Worker. Import parsing, preview quality counts, result rendering, structured cloning and CSV export still run on the main thread and may briefly block for large files. The 20 MB limit remains; memory and speed depend on the browser and device. The visible table shows up to 300 results; export contains all. Spreadsheet exports escape potentially dangerous formula prefixes; some spreadsheet software may treat escaped values as text. Review duplicates, invalid values, data formats and source totals before taking financial action.
 
 ## Development
 
@@ -63,7 +67,7 @@ This project is hosted at [caye2404/matchflow](https://github.com/caye2404/match
 
 ## Support and roadmap
 
-If MatchFlow saves you time, star the repository, report a reproducible issue, or contribute a fix. GitHub Sponsors can be activated by the maintainer once approved; no payment link is currently claimed to be active. Planned: arbitrary-length keys and date normalization, cross-reference allocation review, worker-based processing, richer reports, Portuguese and additional workbook compatibility tests.
+If MatchFlow saves you time, star the repository, report a reproducible issue, or contribute a fix. GitHub Sponsors can be activated by the maintainer once approved; no payment link is currently claimed to be active. Planned: arbitrary-length keys and date normalization, cross-reference allocation review, richer reports, Portuguese and additional workbook compatibility tests.
 
 ## Español
 
