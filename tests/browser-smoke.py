@@ -94,7 +94,7 @@ with tempfile.TemporaryDirectory() as td:
         expect(page.locator('#download')).to_be_disabled()
         expect(page.locator('#run')).to_be_enabled()
         # 10,000 distinct records per side, with an exact result count.
-        content='Invoice,Amount\\n'+'\\n'.join(f'REF-{i:06d},1.25' for i in range(10000))
+        content='Invoice,Amount\n'+'\n'.join(f'REF-{i:06d},1.25' for i in range(10000))
         for l in ['A','B']:
             page.locator('#file'+l).set_input_files({'name':'large-'+l+'.csv','mimeType':'text/csv','buffer':content.encode()})
         expect(page.locator('#run')).to_be_enabled(timeout=15000)
