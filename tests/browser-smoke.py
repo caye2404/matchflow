@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as td:
         with page.expect_download() as dl: page.locator('#download').click()
         assert dl.value.suggested_filename=='matchflow-results.csv'
         assert 'INV-005' in Path(dl.value.path()).read_text(encoding='utf-8-sig')
-        page.locator('#language').click();assert page.locator('html').get_attribute('lang')=='es'
+        page.locator('#language').select_option('es');assert page.locator('html').get_attribute('lang')=='es'
         page.locator('#fileA').set_input_files(str(ROOT/'examples/invoices.csv'))
         page.locator('#fileB').set_input_files(str(xlsx))
         expect(page.locator('#nameB')).to_contain_text('Payments', timeout=15000)
@@ -82,12 +82,12 @@ with tempfile.TemporaryDirectory() as td:
         with page.expect_download() as audited: page.locator('#smartDownload').click()
         audit=Path(audited.value.path()).read_text(encoding='utf-8-sig')
         assert 'accepted' in audit and 'verified manually' in audit and 'suggestion_only' in audit
-        page.locator('#language').click()
+        page.locator('#language').select_option('en')
         assert decision.input_value()=='accepted'
         assert note.input_value()=='verified manually'
         decision.select_option('rejected')
         assert '1 rejected' in page.locator('#smartSummary').inner_text()
-        page.locator('#language').click()
+        page.locator('#language').select_option('es')
         page.locator('#run').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.locator('#smartRows select').first.input_value()=='pending'
         assert page.locator('#smartRows input').first.input_value()==''
@@ -142,6 +142,13 @@ with tempfile.TemporaryDirectory() as td:
         book.close()
         assert page.locator('#totals .metric').count()==4
         assert page.locator('#statusBars .bar-row').count()==6
+        page.locator('#language').select_option('pt')
+        assert page.locator('html').get_attribute('lang')=='pt-BR'
+        assert page.locator('#run').inner_text()=='Conciliar arquivos'
+        assert 'valores inválidos' in page.locator('#qualityA').inner_text()
+        assert page.locator('.metric.matched span').inner_text()=='Coincide'
+        assert page.locator('#excel').inner_text()=='Baixar relatório Excel ↓'
+        page.locator('#language').select_option('es')
         page.set_viewport_size({'width':390,'height':844});page.locator('#demo').click();expect(page.locator('#output')).to_be_visible(timeout=15000)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors,errors

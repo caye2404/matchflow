@@ -2,7 +2,7 @@
 
 **Private, open-source spreadsheet reconciliation.** Compare two datasets without uploading them to a server.
 
-Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español · v0.6.1
+Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Español / Português · v0.7.0
 
 **[Launch MatchFlow — free, no signup](https://caye2404.github.io/matchflow/)** · [Report a bug or request a feature](https://github.com/caye2404/matchflow/issues)
 
@@ -53,6 +53,14 @@ Financial overview shows counts and exact totals of all valid amounts, including
 ## Manual suggestion review (v0.6.1)
 
 Each Smart Match suggestion can be accepted, rejected or marked pending, with an optional note of up to 500 characters. Review decisions and timestamps appear in CSV and Excel exports. All suggestions are accessible through pagination (50 per page). Decisions are session-only and reset on a new run or changes to source/mapping settings. Export before making changes. Accepting a suggestion does not change the exact reconciliation report, clear a payment, or modify source data. Financial group review remains read-only.
+
+## Global experience (v0.7)
+
+Select English, Spanish or Brazilian Portuguese in the header. Main interface labels, result states and review controls are translated; technical parser errors, source headers and exported machine-readable field names remain in English or their original language. Keyboard skip link, focus outlines, workflow navigation and larger controls improve usability. No formal accessibility certification or native screen-reader audit has been completed.
+
+## Português
+
+Compare duas planilhas CSV, TSV ou XLSX sem enviar arquivos a servidores. Selecione as chaves, as colunas de valores e o formato numérico. Revise diferenças e duplicidades e exporte os relatórios. As sugestões não confirmam pagamentos automaticamente.
 
 ## Limitations and assumptions
 

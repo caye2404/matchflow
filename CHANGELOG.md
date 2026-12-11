@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Brazilian Portuguese interface alongside English and Spanish.
+- Language selector, keyboard skip link, workflow navigation and larger controls.
+- Portuguese browser regression checks.
+
+
 ## 0.6.1
 
 - Manual Smart Match decisions, optional notes and review timestamps.
