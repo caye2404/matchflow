@@ -10,6 +10,19 @@ Built by [CayeLab](https://github.com/caye2404). MIT licensed · English / Espa�
 
 [![Verify MatchFlow](https://github.com/caye2404/matchflow/actions/workflows/ci.yml/badge.svg)](https://github.com/caye2404/matchflow/actions/workflows/ci.yml)
 
+## Project overview · CayeLab
+
+**Version:** 1.2.0 · Public source code · Browser-based tool.
+
+- Import and compare tabular data with a local-first approach.
+- Review discrepancies and suggestions before making decisions.
+- Reuse reconciliation profiles and export results.
+- No account required; the application is not a substitute for professional financial review.
+
+[Developer portfolio](https://github.com/caye2404) · [CayeLab](https://cayelab-web.pages.dev/)
+
+The detailed usage instructions, privacy constraints and version history below remain the reference for this project.
+
 ## Built for real reconciliation work
 
 | Import | Compare | Review | Export |
